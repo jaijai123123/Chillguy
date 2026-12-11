@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<title>EZ</title>
+<title>EZ · v1.0</title>
 <meta name="claude:search" content="เว็บแปลงข้อความเป็นลายมือบนกระดาษมีเส้น ปรับความสุ่ม ขนาด ความเอียง ระยะตัวอักษร พร้อมเปิด PDF ดูทีละหน้า ให้ AI สแกนหาช่องเขียนเอง เขียนคำตอบลงบนหน้า PDF แล้วส่งออกเป็น PDFแล้วให้ AI ทำแบบฝึกหัดหน้านั้นด้วยลายมือที่คัดไว้ ส่งออกเป็น PDF หรือภาพโดยเลือกหน้าได้ และใช้ฟอนต์ลายมือของตัวเองได้ คล้าย handwriting generator / text to handwriting">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -53,7 +53,7 @@ textarea{min-height:130px;resize:vertical}
 </head>
 <body>
 <header>
-<span class="logo">EZ</span>
+<span class="logo">EZ <span class="badge">v1.0</span></span>
 <nav id="nav">
 <button data-t="dash" class="on">แดชบอร์ด</button><button data-t="lib">คลัง</button><button data-t="studio">สตูดิโอ</button><button data-t="set">ตั้งค่า</button>
 </nav>
@@ -118,7 +118,7 @@ textarea{min-height:130px;resize:vertical}
 <label>Char Spacing <b id="v_cs"></b></label><input type="range" id="cs" min="-10" max="50">
 <label>Word Spacing <b id="v_ws"></b></label><input type="range" id="ws" min="0" max="60">
 <label>Auto Layout (จัดขนาดให้เท่ากัน) <b id="v_auto"></b></label><input type="range" id="auto" min="0" max="100"><label>ความหนาเส้นลายมือ (ถ้าตัวจางให้เพิ่ม) <b id="v_bold"></b></label><input type="range" id="bold" min="1" max="4" step="0.1"><label>ความเข้มหมึก (ปรับแล้วเห็นผลทันที) <b id="v_dark"></b></label><input type="range" id="dark" min="0" max="100">
-<label>ขนาดตัวอักษร <b id="v_fs"></b></label><input type="range" id="fs" min="16" max="40">
+<label>ขนาดตัวอักษร <b id="v_fs"></b></label><input type="range" id="fs" min="10" max="48">
 <label>สีหมึก</label><input type="color" id="ink" value="#1a2a6c" style="width:100%;height:34px;border:0;background:none">
 </div>
 <div class="card">
@@ -126,6 +126,7 @@ textarea{min-height:130px;resize:vertical}
 <div class="row" style="margin-top:0"><select id="aip" style="flex:1"><option value="openai">OpenAI / ChatGPT</option><option value="gemini">Google Gemini</option><option value="anthropic">Anthropic Claude</option></select><button class="btn p" id="cnb">บันทึก / ทดสอบ AI</button></div>
 <label>API key <span class="mut">จำคีย์ไว้ในเบราว์เซอร์นี้</span></label><input type="password" id="aik" autocomplete="off" placeholder="วาง API key · ระบบบันทึกให้อัตโนมัติ">
 <div class="mut" id="cns">คีย์จะถูกจำไว้ในเบราว์เซอร์นี้จนกว่าจะเปลี่ยนหรือลบ จากนั้นกดทดสอบการเชื่อมต่อ</div>
+<label>ขนาดตัวอักษรคำตอบก่อนให้ AI ทำ <b id="v_aifs">26px</b></label><input type="range" id="aifs" min="10" max="48" value="26">
 <input type="file" id="file" accept=".pdf,application/pdf,image/*,.jpg,.jpeg,.png,.webp,.pptx,.txt,.md,.csv,.json,.html,.xml,.log">
 <div class="mut" id="fname">ยังไม่ได้เลือกไฟล์ (รองรับ PDF, รูปภาพ JPG/PNG, PowerPoint .pptx และไฟล์ข้อความ)</div>
 <label>สั่ง AI</label>
@@ -208,7 +209,7 @@ function render(P,tx,f){
  P.appendChild(frag);
 }
 function syncUI(){
- ["int","siz","sl","cs","ws","fs","auto"].forEach(function(k){$(k).value=S[k];$("v_"+k).textContent=S[k]+(k=="sl"?"°":k=="fs"?"px":"%")});
+ ["int","siz","sl","cs","ws","fs","auto"].forEach(function(k){$(k).value=S[k];$("v_"+k).textContent=S[k]+(k=="sl"?"°":k=="fs"?"px":"%")});$("aifs").value=S.fs;$("v_aifs").textContent=S.fs+"px";
  $("ink").value=S.ink;$("dark").value=S.dark==null?50:S.dark;$("v_dark").textContent=$("dark").value+"%";gInit();$("bold").value=S.bold;$("v_bold").textContent=S.bold+"×";fontOpts();
 }
 function fontOpts(){
@@ -216,7 +217,8 @@ function fontOpts(){
  sel.textContent="";list.forEach(function(f){var o=document.createElement("option");o.value=f;o.textContent=f=="MyHand"?"ฟอนต์ที่อัปโหลด":f=="DRAWN"?"ลายมือที่วาดเอง":f;sel.appendChild(o)});
  if(list.indexOf(S.font)<0)S.font=list[0];sel.value=S.font;
 }
-["int","siz","sl","cs","ws","fs","auto"].forEach(function(k){$(k).addEventListener("input",function(){S[k]=+this.value;$("v_"+k).textContent=S[k]+(k=="sl"?"°":k=="fs"?"px":"%");persist();render()})});
+["int","siz","sl","cs","ws","fs","auto"].forEach(function(k){$(k).addEventListener("input",function(){S[k]=+this.value;$("v_"+k).textContent=S[k]+(k=="sl"?"°":k=="fs"?"px":"%");if(k=="fs"){$("aifs").value=S.fs;$("v_aifs").textContent=S.fs+"px"}persist();render()})});
+$("aifs").oninput=function(){S.fs=+this.value;$("v_aifs").textContent=S.fs+"px";$("fs").value=S.fs;$("v_fs").textContent=S.fs+"px";persist();render()};
 var dq=0;$("dark").oninput=function(){S.dark=+this.value;$("v_dark").textContent=S.dark+"%";if(!dq)dq=requestAnimationFrame(function(){dq=0;persist();render();if(pdfDoc)drawOv()})};
 $("bold").oninput=function(){S.bold=+this.value;$("v_bold").textContent=S.bold+"×";persist();render();if(pdfDoc)drawOv()};
 $("font").onchange=function(){S.font=this.value;persist();render()};
@@ -472,7 +474,7 @@ $("ovt").oninput=function(){var b=cur();if(b){b.t=this.value;rb(els[sel].h,b);li
 $("ovf").oninput=function(){var b=cur();if(b){b.f=+this.value;$("v_ovf").textContent=b.f+"px";rb(els[sel].h,b)}};
 $("obadd").onclick=function(){boxes().push({t:"",x:40,y:60,w:400,f:18});sel=boxes().length-1;drawOv();$("ovt").focus()};
 $("obdel").onclick=function(){if(cur()){boxes().splice(sel,1);drawOv()}};
-function fitF(t,w,h){var st=document.createElement("div");st.className="hw";st.style.cssText="position:fixed;left:-99999px;top:0;width:"+w+"px";document.body.appendChild(st);var lo=9,hi=24;
+function fitF(t,w,h){var st=document.createElement("div");st.className="hw";st.style.cssText="position:fixed;left:-99999px;top:0;width:"+w+"px";document.body.appendChild(st);var lo=9,hi=Math.max(9,Math.min(48,+S.fs||24));
  try{while(lo<hi){var m=Math.ceil((lo+hi)/2);render(st,t,m);if(st.offsetHeight<=h)lo=m;else hi=m-1}render(st,t,lo);fitF.h=st.offsetHeight}finally{st.remove()}return lo}
 function parseJ(t){t=String(t||"");var a=t.indexOf("["),b=t.lastIndexOf("]");if(a<0||b<a)return[];try{var j=JSON.parse(t.slice(a,b+1));return Array.isArray(j)?j:[]}catch(e){return[]}}
 async function runPage(){var ins=$("instr").value.trim(),n=pgN;aiSave();if(!AI_CFG.key){say("ใส่ API key แล้วกดบันทึก / ทดสอบ AI ก่อน");return}
@@ -535,7 +537,7 @@ async function slotScan(pg){var v0=pg.getViewport({scale:1}),v=pg.getViewport({s
 async function runSlots(ins,n){var pg,k;
  try{pg=await pdfDoc.getPage(n);say("กำลังหาช่องเขียนในหน้า "+n+"…");k=await slotScan(pg)}catch(e){return false}
  if(k.slots.length<2)return false;
- var tc=await pg.getTextContent(),body=tc.items.map(function(t){return t.str+(t.hasEOL?"\n":" ")}).join("").trim(),fs=k.fs,
+ var tc=await pg.getTextContent(),body=tc.items.map(function(t){return t.str+(t.hasEOL?"\n":" ")}).join("").trim(),fs=Math.max(10,Math.round(k.fs*(S.fs/26))),
   cap=k.slots.map(function(sl,i){return i+":"+Math.max(4,Math.floor(sl.w/(fs*.5)))}).join(", ");
  var prompt=(ins||"ทำแบบฝึกหัดในหน้านี้ทุกข้อให้ถูกต้อง")+"\n\nภาพคือหน้า "+n+" ของเอกสาร ระบบตรวจพบช่องสำหรับเขียนคำตอบ (เส้นประหรือเส้นบรรทัด) "+k.slots.length+" ช่อง แต่ละช่องมีขีดเส้นสีน้ำเงินทับ และป้ายหมายเลขสีน้ำเงินอยู่เหนือปลายซ้ายของเส้น ให้ทำโจทย์ทุกข้อที่ต้องกรอกหรือเขียนในหน้านี้ แล้วจับคู่คำตอบกับหมายเลขช่อง ตอบเป็น JSON array อย่างเดียว ไม่มีคำอธิบาย รูปแบบ [{\"slot\":3,\"text\":\"คำตอบ\"}]\nกฎ: 1) ใส่เฉพาะช่องที่เป็นคำตอบของโจทย์จริง ข้ามช่องอื่น เช่น ชื่อ สกุล เลขที่ ชั้น 2) ช่องกลางประโยคให้ใส่เฉพาะคำที่เติมให้ประโยคสมบูรณ์ 3) text ต้องสั้นพอดีกับความจุของช่อง (จำนวนตัวอักษรโดยประมาณ) 4) ถ้าคำตอบยาวเกินหนึ่งช่อง ให้ตัดแบ่งไปช่องถัดไปของข้อเดียวกัน (บรรทัดถัดลงไป) ตามลำดับการอ่าน 5) ข้อความธรรมดา ไม่ใช้ markdown ไม่ใช้ LaTeX 6) ตอบภาษาเดียวกับโจทย์\n\nความจุแต่ละช่อง: "+cap+"\n\nข้อความที่ดึงได้จากหน้านี้ (ช่วยอ่านให้แม่น):\n"+body.slice(0,6000);
  say("พบช่องเขียน "+k.slots.length+" ช่อง AI กำลังจับคู่คำตอบ…");
