@@ -1274,7 +1274,7 @@ section{scroll-margin-top:145px}
 <form id="keyForm" autocomplete="off">
 <div class="keyIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="5"/><path d="M12 11l9-9m-4 4 3 3m-6 0 2 2"/></svg></div>
 <h2 id="keyTitle">ตั้งค่า API Key</h2>
-<div class="mut" id="keyHelp">เลือกผู้ให้บริการเพื่อใช้ AI กับเอกสารของคุณ คีย์จะใช้ในแท็บนี้จนกว่าจะรีเฟรชหรือปิดหน้าเว็บ</div>
+<div class="mut" id="keyHelp">เลือกผู้ให้บริการเพื่อใช้ AI กับเอกสารของคุณ เว็บจะจำคีย์ที่ยืนยันในเบราว์เซอร์นี้ ควรใช้บนเครื่องส่วนตัวเท่านั้น ผู้ที่เปิดเว็บในโปรไฟล์นี้อาจใช้คีย์ได้</div>
 <label for="aip">ผู้ให้บริการ AI</label><select id="aip" style="flex:1"><option value="openai">OpenAI / ChatGPT</option><option value="gemini">Google Gemini</option><option value="anthropic">Anthropic Claude</option></select>
 <label for="aik">API Key</label>
 <div class="keyField"><input type="password" autocomplete="off" autocapitalize="off" spellcheck="false" autofocus id="aik" placeholder="วาง API Key ที่นี่"><button type="button" id="revealKey">แสดง</button></div>
@@ -1370,7 +1370,7 @@ function resetField(){stopTest();maskKey();field.value="";keyMsg("")}
 function askKey(){
  resetField();provider.value=AI_CFG.provider;
  $("skipKey").textContent=AI_CFG.key?"ใช้คีย์เดิมต่อ":"ข้ามและใช้เว็บโดยไม่ใช้ AI";
- $("forgetKey").hidden=!AI_CFG.key;
+ $("forgetKey").hidden=!AI_CFG.key&&!storedKey;
  try{if(localStorage.getItem("ll_ai"))$("forgetKey").hidden=false}catch{}
  if(!dialog.open)dialog.showModal()
 }
@@ -1384,10 +1384,80 @@ $("revealKey").onclick=()=>{if(field.type==="text")maskKey();else{field.type="te
 provider.onchange=resetField;field.oninput=()=>{stopTest();keyMsg("")};
 $("skipKey").onclick=()=>dialog.close();
 dialog.onclose=resetField;
-$("forgetKey").onclick=()=>{AI_CFG.key="";try{localStorage.removeItem("ll_ai")}catch{}$("manageKey").textContent="ตั้งค่า API Key";askKey();keyMsg("ล้างคีย์แล้ว")};
-$("keyForm").onsubmit=e=>{e.preventDefault();const v=keyValue();if(!v)return;AI_CFG=v;
- try{localStorage.setItem("ez_provider",v.provider)}catch{}
- $("manageKey").textContent="เปลี่ยน API Key";dialog.close();notice("ยืนยันคีย์สำหรับแท็บนี้แล้ว")};
+let keyBusy=false,storedKey=false;
+const credentialStore="EZ-key-v1-"+location.pathname;
+async function keyRecord(mode,value){
+ const db=await new Promise((resolve,reject)=>{
+  const req=indexedDB.open(credentialStore,1);
+  req.onupgradeneeded=()=>req.result.createObjectStore("keys");
+  req.onsuccess=()=>resolve(req.result);
+  req.onerror=req.onblocked=()=>reject(new Error("storage unavailable"))
+ });
+ try{return await new Promise((resolve,reject)=>{
+  const tx=db.transaction("keys",mode==="read"?"readonly":"readwrite"),s=tx.objectStore("keys");
+  const op=mode==="read"?s.get("active"):mode==="delete"?s.delete("active"):s.put(value,"active");
+  tx.oncomplete=()=>resolve(op.result);
+  tx.onabort=()=>reject(tx.error)
+ })}finally{db.close()}
+}
+function keyBusyState(busy){
+ keyBusy=busy;
+ for(const el of $("keyForm").elements)el.disabled=busy;
+ $("manageKey").disabled=busy
+}
+dialog.oncancel=e=>{if(keyBusy)e.preventDefault()};
+function showKeyStatus(){
+ $("manageKey").textContent=AI_CFG.key?"เปลี่ยน API Key":"ตั้งค่า API Key";
+ $("manageKey").title=AI_CFG.key?(storedKey?"จำคีย์ไว้ในเบราว์เซอร์นี้แล้ว":"ใช้คีย์เฉพาะแท็บนี้"):"กรอก API Key";
+}
+async function restoreKey(first=true){
+ if(keyBusy)return;
+ keyBusyState(true);let problem=false;
+ try{
+  const record=await keyRecord("read");
+  storedKey=!!record;
+  if(record){
+   const data=await crypto.subtle.decrypt({name:"AES-GCM",iv:record.iv},record.secret,record.cipher);
+   const v=JSON.parse(new TextDecoder().decode(data));
+   if(!v.key||!["openai","gemini","anthropic"].includes(v.provider))throw Error();
+   AI_CFG=v;provider.value=v.provider
+  }else AI_CFG.key=""
+ }catch{AI_CFG.key="";problem=true}
+ finally{keyBusyState(false);showKeyStatus()}
+ if(!AI_CFG.key&&first){askKey();if(problem)keyMsg("อ่านคีย์ที่จำไว้ไม่ได้ กรุณาใส่อีกครั้ง",true)}
+}
+function signalUpdate(){
+ try{localStorage.setItem(credentialStore,crypto.randomUUID())}catch{}
+}
+window.addEventListener("storage",e=>{if(e.key===credentialStore&&!dialog.open)restoreKey(false)});
+$("forgetKey").onclick=async()=>{
+ if(keyBusy)return;
+ stopTest();keyBusyState(true);
+ try{
+  await keyRecord("delete");
+  storedKey=false;AI_CFG.key="";
+  try{localStorage.removeItem("ll_ai")}catch{}
+  signalUpdate();showKeyStatus();askKey();keyMsg("ล้างคีย์แล้ว")
+ }catch{keyMsg("ล้างคีย์ไม่สำเร็จ กรุณาตรวจสิทธิ์จัดเก็บของเบราว์เซอร์",true)}
+ finally{keyBusyState(false)}
+};
+$("keyForm").onsubmit=async e=>{
+ e.preventDefault();if(keyBusy)return;
+ const v=keyValue();if(!v)return;
+ stopTest();keyBusyState(true);keyMsg("กำลังบันทึกคีย์…");
+ try{
+  const secret=await crypto.subtle.generateKey({name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const cipher=await crypto.subtle.encrypt({name:"AES-GCM",iv},secret,new TextEncoder().encode(JSON.stringify(v)));
+  await keyRecord("write",{secret,iv,cipher});
+  AI_CFG=v;storedKey=true;
+  try{localStorage.setItem("ez_provider",v.provider);localStorage.removeItem("ll_ai")}catch{}
+  signalUpdate();showKeyStatus();dialog.close();notice("จำ API Key ในเบราว์เซอร์นี้แล้ว")
+ }catch{
+  AI_CFG=v;showKeyStatus();dialog.close();notice("จำคีย์ไม่ได้ ใช้คีย์ใหม่ได้เฉพาะแท็บนี้")
+ }finally{keyBusyState(false)}
+};
+
 $("cnb").onclick=async()=>{
  let v=keyValue();if(!v)return;stopTest();let test=keyTest=new AbortController();
  $("cnb").disabled=true;keyMsg("กำลังทดสอบการเชื่อมต่อ…");
@@ -1396,7 +1466,7 @@ $("cnb").onclick=async()=>{
  catch{if(keyTest===test)keyMsg("เชื่อมต่อไม่ได้ โปรดตรวจคีย์ ผู้ให้บริการ อินเทอร์เน็ต และเครดิต API",true)}
  finally{clearTimeout(timer);if(keyTest===test)stopTest()}
 };
-window.addEventListener("pageshow",e=>{if(e.persisted){AI_CFG.key="";$("manageKey").textContent="ตั้งค่า API Key";askKey()}});
+window.addEventListener("pageshow",e=>{if(e.persisted)restoreKey()});
 function blobData(blob){return new Promise(function(resolve,reject){var r=new FileReader();r.onload=function(){var u=String(r.result||"");resolve({mime:blob.type||"image/jpeg",b64:u.split(",")[1]||"",url:u})};r.onerror=reject;r.readAsDataURL(blob)})}
 function aiError(data,status){var msg=data&&data.error&&(data.error.message||data.error.status);return new Error(msg||("HTTP "+status))}
 async function providerCall(prompt,opts,credentials=AI_CFG){
@@ -2188,7 +2258,7 @@ document.addEventListener("input",e=>{if(e.target.type!=="password")scheduleDraf
 document.addEventListener("pointerup",scheduleDraft);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)saveDraft()});
 window.addEventListener("pagehide",()=>saveDraft());
-initDraft();askKey();
+initDraft();restoreKey();
 function foldPreviewPanel(folded){
  const panel=$("previewSheet");
  panel.parentElement.classList.toggle("folded",folded);
