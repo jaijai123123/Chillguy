@@ -1161,7 +1161,16 @@ section{scroll-margin-top:145px}
 #pv .ob{border:0;outline:1px dashed #128f987d}#pv .ob.sel,#pv .ob.batch,#pv .ob:hover{outline:1.5px solid #08796b}
 .aligned .p{transform:none!important;margin-left:0!important}.aligned .w{top:0!important;max-width:100%;white-space:normal;overflow-wrap:anywhere}
 @media(max-width:540px){.alignTools{gap:4px;padding:4px 6px}.alignTools label{font-size:11px}.alignTools #guideInfo{font-size:10px}.alignTools .btn{padding:4px;font-size:10px}}
-</style><style>.draftBar{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;color:var(--mut);font-size:12px;margin:-6px 0 14px}.draftBar span:before{content:"";display:inline-block;background:currentColor;width:6px;height:6px;border-radius:50%;margin-right:7px;vertical-align:middle}.draftBar button{padding:4px 0}#removeDraft{color:var(--mut)}@media(max-width:600px){.draftBar span{width:100%}.draftBar{gap:2px 16px;margin:0 0 10px}}</style></head>
+</style><style>.draftBar{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;color:var(--mut);font-size:12px;margin:-6px 0 14px}.draftBar span:before{content:"";display:inline-block;background:currentColor;width:6px;height:6px;border-radius:50%;margin-right:7px;vertical-align:middle}.draftBar button{padding:4px 0}#removeDraft{color:var(--mut)}@media(max-width:600px){.draftBar span{width:100%}.draftBar{gap:2px 16px;margin:0 0 10px}}</style><style>
+.left .extra details:not(.card){margin:0;padding:0;border:0}
+#loadHand{margin-bottom:12px}#useHand{margin-bottom:12px}
+.preview{padding:0}#foldPreview{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;padding:16px 20px;text-align:left;color:var(--ink)}#foldPreview:hover{background:var(--soft)}#foldPreview:focus-visible{outline-offset:-4px}
+#foldLabel{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--ac);font-size:13px}
+#foldLabel:after{content:"";width:7px;height:7px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(-45deg);margin-top:4px}
+#foldPreview[aria-expanded=false] #foldLabel:after{transform:rotate(135deg);margin-top:-4px}
+@media screen{.board.folded{padding-bottom:0}.board.folded .sheet{height:0;overflow:hidden;visibility:hidden;margin-top:0;box-shadow:none}}
+@media(max-width:540px){#foldPreview{padding:14px 12px}#foldLabel{font-size:12px}}
+</style></head>
 <body>
 <header><div class="bar">
 <div class="logo"><i><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 20l5-1L21 7l-4-4L5 15z M14 6l4 4 M5 15l4 4"/></svg></i>EZ<span>✳</span></div>
@@ -1212,11 +1221,9 @@ section{scroll-margin-top:145px}
 <input id="title" type="text" placeholder="ชื่อเอกสาร (ไม่บังคับ)" aria-label="ชื่อเอกสาร">
 <textarea id="txt" aria-label="ข้อความ" placeholder="พิมพ์หรือวางข้อความที่นี่…"></textarea>
 <div class="foot"><span id="count"></span><button id="clearText">ล้างข้อความ</button></div></div>
-<div class="card"><h2><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 20l5-1L21 7l-4-4L5 15z M14 6l4 4 M5 15l4 4"/></svg>รูปแบบลายมือ</h2>
-<div class="styles"><button data-style="0"><span style="font-family:Itim">ก ข ค</span>เรียบร้อย</button><button data-style="1"><span style="font-family:Mali">ก ข ค</span>ธรรมชาติ</button><button data-style="2"><span style="font-family:Sriracha">ก ข ค</span>ลายมือหวัด</button></div>
-<button class="btn" type="button" id="loadHand" style="width:100%;margin-top:12px">นำเข้าลายมือ .json</button><button id="useHand" class="btn" hidden style="width:100%;margin-top:8px"></button><label for="fs">ขนาดตัวอักษร <b id="v_fs"></b></label><input type="range" id="fs" min="10" max="48">
+<div class="card extra"><details><summary><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 7h5m4 0h9M3 17h10m4 0h4M8 5h4v4H8zM13 15h4v4h-4z"/></svg>ปรับลายมือเพิ่มเติม</summary><label for="fs">ขนาดตัวอักษร <b id="v_fs"></b></label><input type="range" id="fs" min="10" max="48">
 <div class="colors">สีหมึก <button aria-label="กรมท่า" data-color="#1a2a6c" style="background:#1a2a6c"></button><button aria-label="ดำ" data-color="#21252c" style="background:#21252c"></button><button aria-label="น้ำเงิน" data-color="#2069df" style="background:#2069df"></button><button aria-label="เขียว" data-color="#00856c" style="background:#00856c"></button><button aria-label="แดง" data-color="#bc3952" style="background:#bc3952"></button><button aria-label="ม่วง" data-color="#8149b5" style="background:#8149b5"></button><input aria-label="ผสมสีเอง" title="ผสมสีเอง" type="color" id="ink"></div>
-<details><summary><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 7h5m4 0h9M3 17h10m4 0h4M8 5h4v4H8zM13 15h4v4h-4z"/></svg>ปรับลายมือเพิ่มเติม</summary>
+
 <div class="row"><button class="btn" id="thb">ไทย</button><button class="btn" id="enb">EN</button><button class="btn" id="rnd">สุ่ม</button><button class="btn" id="rst">คืนค่า</button></div>
 <label for="font">ฟอนต์ลายมือ</label><select id="font"></select><label>ความเป็นธรรมชาติ <b id="v_int"></b></label><input type="range" id="int" min="0" max="100">
 <label>ความต่างของขนาด <b id="v_siz"></b></label><input type="range" id="siz" min="0" max="50">
@@ -1243,14 +1250,14 @@ section{scroll-margin-top:145px}
 <div class="mut">ร่างล่าสุดเก็บในเบราว์เซอร์นี้ หากต้องการทำต่อ ให้ปิดแท็บโดยไม่กดปิดเอกสาร ส่งออก PDF ก่อนเปลี่ยนไฟล์</div><div class="mut" id="pwr" style="margin-top:6px"></div>
 </div>
 
-<div class="board"><div class="preview ctrl"><h2><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M2 12Q12-3 22 12Q12 27 2 12 M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg>ตัวอย่างลายมือ</h2><span>อัปเดตอัตโนมัติ</span></div>
-<div class="sheet"><div id="paper" class="hw"></div></div></div>
+<div class="board"><div class="preview ctrl"><button type="button" id="foldPreview" aria-expanded="true" aria-controls="previewSheet"><h2><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M2 12Q12-3 22 12Q12 27 2 12 M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg>ตัวอย่างลายมือ</h2><span id="foldLabel">พับเก็บ</span></button></div>
+<div class="sheet" id="previewSheet"><div id="paper" class="hw"></div></div></div>
 <details class="card ctrl" id="ex"><summary><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>เลือกหน้าหรือดาวน์โหลด JPG</summary><div class="row" style="margin-top:0"><button class="btn p" id="exb">สร้างหน้าตัวอย่าง</button><select id="exf" style="width:auto"><option value="pdf">PDF</option><option value="jpg">ภาพ JPG</option></select><button class="btn" id="exd" disabled>ดาวน์โหลดหน้าที่เลือก</button><button class="btn" id="exa" disabled>เลือกทั้งหมด</button><button class="btn" id="exn" disabled>ไม่เลือกเลย</button></div>
 <div class="mut" id="exm" style="margin-top:6px">กด “สร้างหน้าตัวอย่าง” แล้วติ๊กเลือกหน้าที่ต้องการ ถ้าแก้ข้อความหรือปรับลายมือ ให้กดสร้างใหม่อีกครั้ง</div>
 <div id="exg" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:10px"></div></details>
 </div></div></section><section id="set">
 <div class="card" style="max-width:560px">
-<h2>ใช้ลายมือของตัวเอง</h2>
+<h2>ใช้ลายมือของตัวเอง</h2><button class="btn" type="button" id="loadHand" style="width:100%;margin-top:12px">นำเข้าลายมือ .json</button><button id="useHand" class="btn" hidden style="width:100%;margin-top:8px"></button>
 <div class="mut">เลือกไฟล์ลายมือ .json จาก LineLux หรือ EZ เพื่อใช้ได้ทันที หรือเพิ่มฟอนต์ของคุณ (.ttf .otf .woff .woff2) เข้ามา แล้วเลือก “ฟอนต์ที่อัปโหลด” ในสตูดิโอ ทำฟอนต์จากลายมือได้ที่เว็บอย่าง Calligraphr แล้วนำไฟล์มาใส่ที่นี่</div>
 <div class="row"><input type="file" id="ff" accept=".ttf,.otf,.woff,.woff2,.json,application/json"></div>
 <div id="fmsg" class="mut" style="margin-top:8px"></div>
@@ -2130,6 +2137,20 @@ document.addEventListener("pointerup",scheduleDraft);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)saveDraft()});
 window.addEventListener("pagehide",()=>saveDraft());
 initDraft();
+function foldPreviewPanel(folded){
+ const panel=$("previewSheet");
+ panel.parentElement.classList.toggle("folded",folded);
+ panel.inert=folded;
+ $("foldPreview").setAttribute("aria-expanded",String(!folded));
+ $("foldLabel").textContent=folded?"แสดง":"พับเก็บ";
+}
+try{foldPreviewPanel(localStorage.getItem("ezPreviewFolded")==="1")}catch{}
+$("foldPreview").onclick=()=>{
+ const fold=$("foldPreview").getAttribute("aria-expanded")==="true";
+ foldPreviewPanel(fold);
+ try{localStorage.setItem("ezPreviewFolded",fold?"1":"0")}catch{}
+};
+
 
 })();
 </script>
