@@ -1170,6 +1170,12 @@ section{scroll-margin-top:145px}
 #foldPreview[aria-expanded=false] #foldLabel:after{transform:rotate(135deg);margin-top:-4px}
 @media screen{.board.folded{padding-bottom:0}.board.folded .sheet{height:0;overflow:hidden;visibility:hidden;margin-top:0;box-shadow:none}}
 @media(max-width:540px){#foldPreview{padding:14px 12px}#foldLabel{font-size:12px}}
+</style><style>
+#keyDialog{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0;width:min(440px,94vw);max-height:92dvh;border-radius:22px;box-shadow:0 20px 80px #001c2040}
+#keyDialog::backdrop{background:rgba(8,31,30,.54);backdrop-filter:blur(5px)}
+#keyForm{padding:clamp(17px,5vw,28px)}.keyIcon{background:var(--soft);color:var(--ac);width:44px;height:44px;border-radius:14px;display:grid;place-items:center;margin-bottom:12px}.keyIcon svg{height:25px;width:25px}
+#keyTitle{font-size:22px;margin:0 0 6px}#keyForm label{color:var(--ink);margin:16px 0 6px}#keyForm select,#keyForm input{font-size:16px;width:100%}.keyField{position:relative}#keyForm #aik{padding-right:72px}#revealKey{position:absolute;right:13px;top:0;height:100%;font-size:13px}
+#keyForm .btn{width:100%;margin-top:10px;padding:11px}#cns{margin-top:7px;color:var(--ac)}#cns[data-error=true]{color:#c9503c}.keyCost{margin:11px 0;font-size:12px}.keyBottom{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:15px}#forgetKey{color:var(--mut)}#manageKey{font-weight:600}body:has(#keyDialog[open]){overflow:hidden}
 </style></head>
 <body>
 <header><div class="bar">
@@ -1216,7 +1222,7 @@ section{scroll-margin-top:145px}
 
 <section id="studio">
 <div class="heading ctrl"><h1>แปลงข้อความเป็นลายมือ</h1><div class="actions"><button class="btn" id="openPage">เปิด PDF / รูป</button><input hidden type="file" id="pageFile" accept=".pdf,application/pdf,image/*"><button class="btn " id="save" title="บันทึกข้อความในช่องพิมพ์ลงในเครื่อง"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 3h14v18l-7-5-7 5Z"/></svg>บันทึก</button><button class="btn p" id="quick"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>ดาวน์โหลด PDF</button></div></div>
-<div class="draftBar ctrl"><span id="draftStatus" role="status">กำลังตรวจร่างในเครื่อง…</span><button id="draftNow">บันทึกร่างทันที</button><button id="removeDraft">ล้างร่าง</button></div><div class="grid studio"><div class="grid ctrl left">
+<div class="draftBar ctrl"><span id="draftStatus" role="status">กำลังตรวจร่างในเครื่อง…</span><button id="manageKey">ตั้งค่า API Key</button><button id="draftNow">บันทึกร่างทันที</button><button id="removeDraft">ล้างร่าง</button></div><div class="grid studio"><div class="grid ctrl left">
 <div class="card compose"><h2><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 5h16M12 5v14M8 19h8"/></svg>ข้อความ<button id="sample">ลองใช้ตัวอย่าง</button></h2>
 <input id="title" type="text" placeholder="ชื่อเอกสาร (ไม่บังคับ)" aria-label="ชื่อเอกสาร">
 <textarea id="txt" aria-label="ข้อความ" placeholder="พิมพ์หรือวางข้อความที่นี่…"></textarea>
@@ -1233,7 +1239,7 @@ section{scroll-margin-top:145px}
 <label>จัดขนาดให้เท่ากัน <b id="v_auto"></b></label><input type="range" id="auto" min="0" max="100"><label>ความหนาเส้นลายมือ (ถ้าตัวจางให้เพิ่ม) <b id="v_bold"></b></label><input type="range" id="bold" min="1" max="4" step="0.1"><label>ความเข้มหมึก (ปรับแล้วเห็นผลทันที) <b id="v_dark"></b></label><input type="range" id="dark" min="0" max="100">
 </details></div>
 <details class="card"><summary><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M10 4Q10 12 2 13Q10 14 10 22Q11 14 18 13Q11 12 10 4 M19 2v6M16 5h6"/></svg>เปิดไฟล์ PDF หรือใช้ AI</summary><input type="file" id="file" accept=".pdf,application/pdf,image/*,.jpg,.jpeg,.png,.webp,.pptx,.txt,.md,.csv,.json,.html,.xml,.log"><div class="mut" id="fname">ยังไม่ได้เลือกไฟล์ (รองรับ PDF, รูปภาพ JPG/PNG, PowerPoint .pptx และไฟล์ข้อความ)</div>
-<details><summary>เชื่อมต่อ AI และตั้งค่าคำตอบ</summary><div class="row" style="margin-top:0"><select id="aip" style="flex:1"><option value="openai">OpenAI / ChatGPT</option><option value="gemini">Google Gemini</option><option value="anthropic">Anthropic Claude</option></select><button class="btn p" id="cnb">บันทึก / ทดสอบ AI</button></div><label>API key <span class="mut">จำคีย์ไว้ในเบราว์เซอร์นี้</span></label><input type="password" id="aik" autocomplete="off" placeholder="วาง API key · ระบบบันทึกให้อัตโนมัติ"><div class="mut" id="cns">คีย์จะถูกจำไว้ในเบราว์เซอร์นี้จนกว่าจะเปลี่ยนหรือลบ จากนั้นกดทดสอบการเชื่อมต่อ</div><label>ขนาดตัวอักษรคำตอบก่อนให้ AI ทำ <b id="v_aifs">26px</b></label><input type="range" id="aifs" min="10" max="48" value="26"></details><label>สั่ง AI</label><textarea id="instr" style="min-height:70px" placeholder="เช่น ทำแบบฝึกหัดในไฟล์ทุกข้อพร้อมวิธีทำ / สรุปไฟล์เป็นโน้ต 10 บรรทัด / เขียนเรียงความหัวข้อ…"></textarea><div class="row"><button class="btn p" id="ai">ให้ AI เขียน</button><button class="btn" id="stop" disabled>หยุด</button></div><div id="msg"></div></details>
+<details><summary>ตั้งค่าขนาดคำตอบ AI</summary><label>ขนาดตัวอักษรคำตอบก่อนให้ AI ทำ <b id="v_aifs">26px</b></label><input type="range" id="aifs" min="10" max="48" value="26"></details><label>สั่ง AI</label><textarea id="instr" style="min-height:70px" placeholder="เช่น ทำแบบฝึกหัดในไฟล์ทุกข้อพร้อมวิธีทำ / สรุปไฟล์เป็นโน้ต 10 บรรทัด / เขียนเรียงความหัวข้อ…"></textarea><div class="row"><button class="btn p" id="ai">ให้ AI เขียน</button><button class="btn" id="stop" disabled>หยุด</button></div><div id="msg"></div></details>
 </div><div class="grid right"><div class="card ctrl" id="pv" hidden>
 <div class="row" style="margin-top:0"><b id="pvn" style="flex:1;min-width:100px;overflow:hidden;text-overflow:ellipsis"></b><button class="btn" id="pp">◀</button><input type="number" id="pn" min="1" value="1" style="width:64px"><span class="mut" id="pt"></span><button class="btn" id="pnx">▶</button><button class="btn" id="pc">ปิด</button></div>
 <div class="mut tips">คลิกกรอบเพื่อพิมพ์ · ลากกรอบเพื่อย้าย · ลากจุดมุมเพื่อปรับความกว้าง</div>
@@ -1263,7 +1269,21 @@ section{scroll-margin-top:145px}
 <div id="fmsg" class="mut" style="margin-top:8px"></div>
 </div>
 </section>
-</main><div id="toast" role="status" hidden></div>
+</main>
+<dialog id="keyDialog" aria-labelledby="keyTitle" aria-describedby="keyHelp">
+<form id="keyForm" autocomplete="off">
+<div class="keyIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="5"/><path d="M12 11l9-9m-4 4 3 3m-6 0 2 2"/></svg></div>
+<h2 id="keyTitle">ตั้งค่า API Key</h2>
+<div class="mut" id="keyHelp">เลือกผู้ให้บริการเพื่อใช้ AI กับเอกสารของคุณ คีย์จะใช้ในแท็บนี้จนกว่าจะรีเฟรชหรือปิดหน้าเว็บ</div>
+<label for="aip">ผู้ให้บริการ AI</label><select id="aip" style="flex:1"><option value="openai">OpenAI / ChatGPT</option><option value="gemini">Google Gemini</option><option value="anthropic">Anthropic Claude</option></select>
+<label for="aik">API Key</label>
+<div class="keyField"><input type="password" autocomplete="off" autocapitalize="off" spellcheck="false" autofocus id="aik" placeholder="วาง API Key ที่นี่"><button type="button" id="revealKey">แสดง</button></div>
+<div id="cns" role="status" class="mut"></div>
+<button class="btn p" id="confirmKey" type="submit">ยืนยัน API Key</button>
+<button class="btn" type="button" id="cnb">ทดสอบการเชื่อมต่อ</button>
+<div class="mut keyCost">การยืนยันไม่เรียก API การทดสอบและใช้งาน AI อาจมีค่าใช้จ่ายตามผู้ให้บริการ</div>
+<div class="keyBottom"><button type="button" id="skipKey">ข้ามและใช้เว็บโดยไม่ใช้ AI</button><button type="button" id="forgetKey" hidden>ล้างคีย์</button></div>
+</form></dialog><div id="toast" role="status" hidden></div>
 
 <script>
 (function(){
@@ -1339,23 +1359,58 @@ function list(){$("cnt").textContent=docs.length;var L=$("list");L.textContent="
   b.appendChild(o);b.appendChild(x);it.appendChild(n);it.appendChild(b);L.appendChild(it)})}
 
 var fileText="",ctl=null;
-var AI_CFG={provider:"openai",key:""};try{AI_CFG=Object.assign(AI_CFG,JSON.parse(localStorage.getItem("ll_ai")||"{}"))}catch(e){}
-$("aip").value=AI_CFG.provider;$("aik").value=AI_CFG.key;
-function aiSave(){AI_CFG.provider=$("aip").value;AI_CFG.key=$("aik").value.trim();try{localStorage.setItem("ll_ai",JSON.stringify(AI_CFG))}catch(e){} }
+var AI_CFG={provider:"openai",key:""};
+const dialog=$("keyDialog"),field=$("aik"),provider=$("aip");
+let keyTest=null;
+try{provider.value=localStorage.getItem("ez_provider")||"openai";AI_CFG.provider=provider.value||"openai"}catch{}
+function keyMsg(t,error=false){$("cns").textContent=t;$("cns").dataset.error=String(error)}
+function maskKey(){field.type="password";$("revealKey").textContent="แสดง"}
+function stopTest(){if(keyTest)keyTest.abort();keyTest=null;$("cnb").disabled=false}
+function resetField(){stopTest();maskKey();field.value="";keyMsg("")}
+function askKey(){
+ resetField();provider.value=AI_CFG.provider;
+ $("skipKey").textContent=AI_CFG.key?"ใช้คีย์เดิมต่อ":"ข้ามและใช้เว็บโดยไม่ใช้ AI";
+ $("forgetKey").hidden=!AI_CFG.key;
+ try{if(localStorage.getItem("ll_ai"))$("forgetKey").hidden=false}catch{}
+ if(!dialog.open)dialog.showModal()
+}
+function keyValue(){
+ let k=field.value.trim();
+ if(!k||/\s/.test(k)){keyMsg("กรุณาใส่ API Key โดยไม่มีช่องว่าง",true);field.focus();return null}
+ return {key:k,provider:provider.value}
+}
+$("manageKey").onclick=askKey;
+$("revealKey").onclick=()=>{if(field.type==="text")maskKey();else{field.type="text";$("revealKey").textContent="ซ่อน"}};
+provider.onchange=resetField;field.oninput=()=>{stopTest();keyMsg("")};
+$("skipKey").onclick=()=>dialog.close();
+dialog.onclose=resetField;
+$("forgetKey").onclick=()=>{AI_CFG.key="";try{localStorage.removeItem("ll_ai")}catch{}$("manageKey").textContent="ตั้งค่า API Key";askKey();keyMsg("ล้างคีย์แล้ว")};
+$("keyForm").onsubmit=e=>{e.preventDefault();const v=keyValue();if(!v)return;AI_CFG=v;
+ try{localStorage.setItem("ez_provider",v.provider)}catch{}
+ $("manageKey").textContent="เปลี่ยน API Key";dialog.close();notice("ยืนยันคีย์สำหรับแท็บนี้แล้ว")};
+$("cnb").onclick=async()=>{
+ let v=keyValue();if(!v)return;stopTest();let test=keyTest=new AbortController();
+ $("cnb").disabled=true;keyMsg("กำลังทดสอบการเชื่อมต่อ…");
+ const timer=setTimeout(()=>test.abort(),20000);
+ try{await providerCall("ตอบเพียง พร้อม",{signal:test.signal},v);if(keyTest===test)keyMsg("เชื่อมต่อสำเร็จ กดยืนยันเพื่อใช้คีย์นี้")}
+ catch{if(keyTest===test)keyMsg("เชื่อมต่อไม่ได้ โปรดตรวจคีย์ ผู้ให้บริการ อินเทอร์เน็ต และเครดิต API",true)}
+ finally{clearTimeout(timer);if(keyTest===test)stopTest()}
+};
+window.addEventListener("pageshow",e=>{if(e.persisted){AI_CFG.key="";$("manageKey").textContent="ตั้งค่า API Key";askKey()}});
 function blobData(blob){return new Promise(function(resolve,reject){var r=new FileReader();r.onload=function(){var u=String(r.result||"");resolve({mime:blob.type||"image/jpeg",b64:u.split(",")[1]||"",url:u})};r.onerror=reject;r.readAsDataURL(blob)})}
 function aiError(data,status){var msg=data&&data.error&&(data.error.message||data.error.status);return new Error(msg||("HTTP "+status))}
-async function providerCall(prompt,opts){
- opts=opts||{};if(!AI_CFG.key)throw new Error("กรุณาใส่ API key แล้วกดบันทึก / ทดสอบ AI");
- var provider=AI_CFG.provider,images=[];for(var im of (opts.images||[]))images.push(await blobData(im));
+async function providerCall(prompt,opts,credentials=AI_CFG){
+ opts=opts||{};if(!credentials.key)throw new Error("กรุณายืนยัน API Key ก่อน");
+ var provider=credentials.provider,images=[];for(var im of (opts.images||[]))images.push(await blobData(im));
  var url,headers={"Content-Type":"application/json"},payload;
  if(provider==="openai"){
-  url="https://api.openai.com/v1/chat/completions";headers.Authorization="Bearer "+AI_CFG.key;
+  url="https://api.openai.com/v1/chat/completions";headers.Authorization="Bearer "+credentials.key;
   payload={model:"gpt-4o-mini",messages:[{role:"user",content:[{type:"text",text:prompt}].concat(images.map(function(i){return {type:"image_url",image_url:{url:i.url}}}))}],temperature:.3};
  }else if(provider==="gemini"){
-  url="https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key="+encodeURIComponent(AI_CFG.key);
+  url="https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key="+encodeURIComponent(credentials.key);
   payload={contents:[{role:"user",parts:[{text:prompt}].concat(images.map(function(i){return {inlineData:{mimeType:i.mime,data:i.b64}}}))}],generationConfig:{temperature:.3}};
  }else{
-  url="https://api.anthropic.com/v1/messages";headers["x-api-key"]=AI_CFG.key;headers["anthropic-version"]="2023-06-01";headers["anthropic-dangerous-direct-browser-access"]="true";
+  url="https://api.anthropic.com/v1/messages";headers["x-api-key"]=credentials.key;headers["anthropic-version"]="2023-06-01";headers["anthropic-dangerous-direct-browser-access"]="true";
   payload={model:"claude-haiku-5-5",max_tokens:4096,messages:[{role:"user",content:[{type:"text",text:prompt}].concat(images.map(function(i){return {type:"image",source:{type:"base64",media_type:i.mime,data:i.b64}}}))}]};
  }
  var resp;try{resp=await fetch(url,{method:"POST",headers:headers,body:JSON.stringify(payload),signal:opts.signal})}catch(e){if(e.name==="AbortError")throw e;throw new Error("เชื่อมต่อ API ไม่สำเร็จ ตรวจอินเทอร์เน็ตและเปิดเว็บผ่าน HTTPS (ไฟล์ file:// อาจถูกเบราว์เซอร์บล็อก)")}
@@ -1406,7 +1461,7 @@ function cov(has){if(!has)return"(ยังไม่มีลายมือท�
 async function runAI(){if(pdfDoc)return runPage();
  var ins=$("instr").value.trim(),pm=!!pdfDoc,n=pgN;
  if(!pm&&!ins&&!fileText){say("ใส่คำสั่ง หรืออัปโหลดไฟล์ก่อน");return}
- aiSave();if(!AI_CFG.key){say("ใส่ API key แล้วกดบันทึก / ทดสอบ AI ก่อน");return}
+ if(!AI_CFG.key){askKey();return}
  var imgs=[],body=fileText,def="อ่านไฟล์แล้วเรียบเรียงเป็นโน้ตสั้น ๆ";
  ctl=new AbortController();$("ai").disabled=$("pdo").disabled=true;$("stop").disabled=false;
  try{
@@ -1772,7 +1827,7 @@ window.addEventListener("resize",()=>{clearTimeout(pageTimer);pageTimer=setTimeo
 function fitF(t,w,h){var st=document.createElement("div");st.className="hw";st.style.cssText="position:fixed;left:-99999px;top:0;width:"+w+"px";document.body.appendChild(st);var lo=9,hi=Math.max(9,Math.min(48,+S.fs||24));
  try{while(lo<hi){var m=Math.ceil((lo+hi)/2);render(st,t,m);if(st.offsetHeight<=h)lo=m;else hi=m-1}render(st,t,lo);fitF.h=st.offsetHeight}finally{st.remove()}return lo}
 function parseJ(t){t=String(t||"");var a=t.indexOf("["),b=t.lastIndexOf("]");if(a<0||b<a)return[];try{var j=JSON.parse(t.slice(a,b+1));return Array.isArray(j)?j:[]}catch(e){return[]}}
-async function runPage(){var ins=$("instr").value.trim(),n=pgN;aiSave();if(!AI_CFG.key){say("ใส่ API key แล้วกดบันทึก / ทดสอบ AI ก่อน");return}
+async function runPage(){var ins=$("instr").value.trim(),n=pgN;if(!AI_CFG.key){askKey();return}
  ctl=new AbortController();$("ai").disabled=$("pdo").disabled=true;$("stop").disabled=false;
  try{say("กำลังสแกนหน้า "+n+"…");if(await runSlots(ins,n)){$("ai").disabled=$("pdo").disabled=false;$("stop").disabled=true;return}var pg=await pdfDoc.getPage(n),tc=await pg.getTextContent(),body=tc.items.map(function(t){return t.str+(t.hasEOL?"\n":" ")}).join("").trim();
   var gb=await gridBlob(pg),blob=gb.blob,vp=pg.getViewport({scale:1}),H=800*vp.height/vp.width;
@@ -1951,9 +2006,6 @@ function importHand(f,library=false){
   let saved=saveG()&&persist();syncUI();show("studio");if(pdfDoc)drawOv();
   report("นำเข้า "+n+" ตัวแล้ว"+(saved?" · ใช้ลายมือของคุณแล้ว":" · บันทึกในเครื่องไม่ได้ ใช้ได้เฉพาะตอนนี้"))}
  catch(e){report("นำเข้าไม่ได้ กรุณาเลือกไฟล์ .json จาก LineLux หรือ EZ")}};rd.readAsText(f)};
-$("cnb").onclick=async function(){aiSave();var b=this;b.disabled=true;$("cns").textContent="กำลังทดสอบการเชื่อมต่อ…";try{var r=await providerCall("ตอบเพียงคำว่า พร้อม",{});$("cns").textContent="เชื่อมต่อสำเร็จ · AI ตอบว่า: "+r.text.slice(0,80)}catch(e){$("cns").textContent="เชื่อมต่อไม่สำเร็จ: "+e.message}finally{b.disabled=false}};
-$("aip").onchange=function(){aiSave();$("cns").textContent="ผู้ให้บริการ: "+this.options[this.selectedIndex].text};
-$("aik").oninput=aiSave;$("aik").onchange=aiSave;
 $("lps").oninput=updQ;$("lpt").oninput=updQ;
 function qn(v,d){v=+v;return v>0?(v>1.5?v/d:v):0}
 function lab(cx,t,x,y){var w=cx.measureText(t).width+6;cx.fillStyle="rgba(255,255,255,.85)";cx.fillRect(x-w/2,y-9,w,18);cx.fillStyle="#d00";cx.textAlign="center";cx.fillText(t,x,y)}
@@ -2136,7 +2188,7 @@ document.addEventListener("input",e=>{if(e.target.type!=="password")scheduleDraf
 document.addEventListener("pointerup",scheduleDraft);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)saveDraft()});
 window.addEventListener("pagehide",()=>saveDraft());
-initDraft();
+initDraft();askKey();
 function foldPreviewPanel(folded){
  const panel=$("previewSheet");
  panel.parentElement.classList.toggle("folded",folded);
